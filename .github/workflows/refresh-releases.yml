@@ -3,9 +3,9 @@ name: Refresh releases
 # llama-swap's release notes and docs on llama-swap.ai come from the
 # llama-swap commit the image was built with, and the Dockerfile builds
 # against llama-swap's latest main, so a new llama-swap release needs a
-# rebuild and no change here. This checks once a night whether the site's
-# newest release is behind llama-swap's newest changelog file and, when it
-# is, runs the same test and deploy jobs a push to main runs.
+# rebuild and no change here. This checks every three hours whether the
+# site's newest release is behind llama-swap's newest changelog file and,
+# when it is, runs the same test and deploy jobs a push to main runs.
 #
 # By hand:
 #
@@ -13,13 +13,13 @@ name: Refresh releases
 #
 # or Actions -> Refresh releases -> Run workflow. Tick "force" to redeploy an
 # up-to-date site. A deploy that fails leaves the site behind, so the next
-# night retries it.
+# run retries it.
 
 on:
   schedule:
-    # 06:20 UTC: after one day's releases land, before US business hours.
+    # Every 3 hours at :17, off the top of the hour to spread runner load.
     # GitHub runs schedules in UTC and can delay them when runners are busy.
-    - cron: "20 6 * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       force:

@@ -46,6 +46,14 @@ jobs:
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
       - name: Deploy to Fly.io
-        run: flyctl deploy --remote-only --build-arg VERSION=${GITHUB_SHA::12}
+        run: |
+          # Look up llama-swap's latest main and pass it as a build arg so a
+          # new upstream commit busts the builder's cache of `make build`.
+          ref=$(git ls-remote https://github.com/mostlygeek/llama-swap refs/heads/main | cut -f1)
+          if [ -z "$ref" ]; then echo "could not look up llama-swap main" >&2; exit 1; fi
+          echo "llama-swap: $ref" >> "$GITHUB_STEP_SUMMARY"
+          flyctl deploy --remote-only \
+            --build-arg VERSION=${GITHUB_SHA::12} \
+            --build-arg LLAMA_SWAP_REF="$ref"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
