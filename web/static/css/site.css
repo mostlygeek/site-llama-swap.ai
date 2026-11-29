@@ -10,6 +10,7 @@
   --accent-fg: #1c1917;
   --ok: #16a34a;
   --error: #dc2626;
+  --warn: #b45309;
   --code-bg: #f4f3f1;
   --radius: 10px;
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -29,6 +30,7 @@
     --accent-strong: #fbbf24;
     --ok: #4ade80;
     --error: #f87171;
+    --warn: #fbbf24;
     --code-bg: #1d1c1a;
     color-scheme: dark;
   }
@@ -113,6 +115,10 @@ h3 {
 
 .error {
   color: var(--error);
+}
+
+.warning {
+  color: var(--warn);
 }
 
 /* Header and footer */

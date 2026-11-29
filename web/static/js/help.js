@@ -17,6 +17,7 @@ const els = {
   messages: $("messages"),
   intro: $("intro"),
   notice: $("notice"),
+  mobileWarning: $("mobile-warning"),
   gpuError: $("gpu-error"),
   load: $("load-model"),
   suggestions: $("suggestions"),
@@ -205,6 +206,31 @@ function loadWasInterrupted() {
 function showGpuError(message) {
   els.gpuError.textContent = message;
   els.gpuError.hidden = false;
+}
+
+/**
+ * Whether this looks like a phone-sized touch device rather than a desktop
+ * or laptop. The model needs several gigabytes of memory and a desktop GPU,
+ * so it usually fails on phones even in a browser that passes the WebGPU
+ * checks; warn up front instead of after a long download.
+ */
+function looksLikePhone() {
+  // The structured API is the reliable one where the browser offers it.
+  if (navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean") {
+    return navigator.userAgentData.mobile;
+  }
+  if (/android|iphone|ipod|ipad|mobile/i.test(navigator.userAgent)) return true;
+  // Fall back to input hints: a coarse pointer you can touch with.
+  return matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints > 0;
+}
+
+function showMobileWarning() {
+  if (!looksLikePhone()) return;
+  els.mobileWarning.textContent =
+    "This looks like a phone or tablet browser. The model needs several gigabytes of memory " +
+    "and a desktop-class GPU, so it usually will not load on a phone. Open this page in " +
+    "Chrome or Edge on a computer for the full chat.";
+  els.mobileWarning.hidden = false;
 }
 
 /** Turns off everything that would need the model. */
@@ -821,6 +847,7 @@ if (prefill) {
   window.history.replaceState(null, "", location.pathname);
 }
 
+showMobileWarning();
 checkWebGPU().then(() => {
   if (gpuSupported && loadWasInterrupted()) {
     showGpuError(
